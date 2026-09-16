@@ -151,6 +151,7 @@ dist-mobile/
 *.sqlite
 test/test-workspace
 test/temp-test-workspace
+test/sandbox.js
 .increvise/
 
 # Android Studio
