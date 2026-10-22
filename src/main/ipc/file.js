@@ -13,7 +13,7 @@ async function selectFolder() {
   const { canceled, filePaths } = await dialog.showOpenDialog({
     properties: ['openDirectory'],
   })
-  return canceled ? null : (filePaths[0] ?? null)
+  return filePaths[0] // When cancelled filePaths is [], so returns undefined.
 }
 
 async function getDirectoryTree(dirPath, libraryId = null, getCentralDbPath = null) {

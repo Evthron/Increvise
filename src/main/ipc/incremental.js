@@ -1014,8 +1014,8 @@ async function updateLockedRanges(parentPath, rangeUpdates, libraryId, getCentra
 }
 
 async function readFile(filePath, libraryId, getCentralDbPath) {
-  const buffer = await fs.readFile(filePath)
   try {
+    const buffer = await fs.readFile(filePath)
     // Check if file hash has changed and update database if needed
     if (libraryId && getCentralDbPath) {
       try {

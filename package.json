@@ -16,7 +16,7 @@
     "postinstall": "electron-rebuild -f -w better-sqlite3",
     "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
     "rebuild:node": "npm rebuild better-sqlite3",
-    "test": "npm run rebuild:node && node --test test/",
+    "test": "npm run rebuild:node && node --test",
     "test:validation": "npm run rebuild:node && node --test test/validation.test.js",
     "test:incremental": "npm run rebuild:node && node --test test/incremental.test.js",
     "test:spaced": "npm run rebuild:node && node --test test/spaced.test.js",
@@ -133,6 +133,7 @@
     "esbuild": true,
     "electron-winstaller": true,
     "protobufjs": true,
-    "sharp": true
+    "sharp": true,
+    "onnxruntime-node@1.24.3": true
   }
 }
