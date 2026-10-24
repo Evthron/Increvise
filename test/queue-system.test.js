@@ -72,36 +72,27 @@ async function test1_CreateDatabaseWithQueues() {
   `)
   centralDb.close()
 
-  const result = await createDatabase(TEST_WORKSPACE, getCentralDbPath)
+  const libraryId = await createDatabase(TEST_WORKSPACE, getCentralDbPath)
 
-  if (result.success) {
-    const db = new Database(result.path, { readonly: true })
+  const db = new Database(path.join(result.path, '.increvise/db.sqlite'), { readonly: true })
 
-    // Check tables
-    const tables = db
-      .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
-      .all()
-    console.log(`✓ Created database with ${tables.length} tables`)
+  // Check tables
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all()
+  console.log(`✓ Created database with ${tables.length} tables`)
 
-    // Check queues
-    const queues = db.prepare('SELECT queue_name, description FROM review_queue').all()
-    console.log(`✓ Created ${queues.length} default queues:`)
-    queues.forEach((q) => console.log(`  - ${q.queue_name}: ${q.description}`))
+  // Check queues
+  const queues = db.prepare('SELECT queue_name, description FROM review_queue').all()
+  console.log(`✓ Created ${queues.length} default queues:`)
+  queues.forEach((q) => console.log(`  - ${q.queue_name}: ${q.description}`))
 
-    // Check configs
-    const configs = db
-      .prepare('SELECT queue_name, config_key, config_value FROM queue_config')
-      .all()
-    console.log(`✓ Created ${configs.length} default configs:`)
-    configs.forEach((c) => console.log(`  - ${c.queue_name}.${c.config_key} = ${c.config_value}`))
-    console.log(`  (Note: 'global' is a config namespace, not a real queue)`)
+  // Check configs
+  const configs = db.prepare('SELECT queue_name, config_key, config_value FROM queue_config').all()
+  console.log(`✓ Created ${configs.length} default configs:`)
+  configs.forEach((c) => console.log(`  - ${c.queue_name}.${c.config_key} = ${c.config_value}`))
+  console.log(`  (Note: 'global' is a config namespace, not a real queue)`)
 
-    db.close()
-    return result.libraryId
-  } else {
-    console.error('✗ Database creation failed:', result.error)
-    throw new Error('Database creation failed')
-  }
+  db.close()
+  return result.libraryId
 }
 
 // ========================================

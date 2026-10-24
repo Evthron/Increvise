@@ -178,13 +178,12 @@ export class FileManager extends LitElement {
     await window.fileManager.stopAllWatchers()
 
     // Database and tree setup
-    const dbResult = await window.fileManager.createDatabase(folderPath)
-    if (dbResult.success) {
-      console.log('Database ready at:', dbResult.path)
-      window.currentWorkspace.libraryId = dbResult.libraryId
-      console.log('Workspace Library ID:', dbResult.libraryId)
-    } else {
-      console.warn('Database setup warning:', dbResult.error)
+    try {
+      const libraryId = await window.fileManager.createDatabase(folderPath)
+      window.currentWorkspace.libraryId = libraryId
+    } catch (e) {
+      console.error('Error opening database:', e)
+      return
     }
 
     await window.fileManager.recordWorkspace(folderPath)

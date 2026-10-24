@@ -58,6 +58,7 @@ async function test0_Setup() {
   } catch {
     // Ignore cleanup errors
   }
+  await fs.mkdir(path.join(TEST_WORKSPACE, '.increvise'), { recursive: true })
 
   // Create central database
   const centralDb = new Database(CENTRAL_DB_PATH)
@@ -80,18 +81,13 @@ async function test0_Setup() {
   console.log('  ✓ Created central database')
 
   // Create workspace database
-  const result = await createDatabase(TEST_WORKSPACE, getCentralDbPath)
+  await createDatabase(TEST_WORKSPACE, getCentralDbPath)
+  const db = new Database(path.join(TEST_WORKSPACE, '.increvise/db.sqlite'), { readonly: true })
+  const library = db.prepare('SELECT * FROM library').get()
+  db.close()
 
-  if (result.success) {
-    const db = new Database(result.path, { readonly: true })
-    const library = db.prepare('SELECT * FROM library').get()
-    db.close()
-
-    LIBRARY_ID = library.library_id
-    console.log(`  ✓ Workspace database created with library_id: ${LIBRARY_ID}`)
-  } else {
-    throw new Error('Failed to create workspace database: ' + result.error)
-  }
+  LIBRARY_ID = library.library_id
+  console.log(`  ✓ Workspace database created with library_id: ${LIBRARY_ID}`)
 }
 
 // ========================================

@@ -93,6 +93,7 @@ async function test1_CreateDatabase() {
   } catch {
     // Files may not exist, ignore error
   }
+  await fs.mkdir(path.join(TEST_WORKSPACE, '.increvise'), { recursive: true })
 
   // Create central database first
   const centralDb = new Database(CENTRAL_DB_PATH)
@@ -111,29 +112,23 @@ async function test1_CreateDatabase() {
   `)
   centralDb.close()
 
-  const result = await createDatabase(TEST_WORKSPACE, getCentralDbPath)
+  await createDatabase(TEST_WORKSPACE, getCentralDbPath)
+  const db_path = path.join(TEST_WORKSPACE, '.increvise/db.sqlite')
 
-  if (result.success) {
-    const db = new Database(result.path, { readonly: true })
-    const library = db.prepare('SELECT * FROM library').get()
-    const tables = db
-      .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
-      .all()
-    db.close()
+  const db = new Database(db_path, { readonly: true })
+  const library = db.prepare('SELECT * FROM library').get()
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all()
+  db.close()
 
-    console.log(`  ✓ Created database with ${tables.length} tables`)
-    console.log(`  ✓ Library: ${library.library_name} (${library.library_id})`)
-    console.log('  ✓ Registered in central database')
+  console.log(`  ✓ Created database with ${tables.length} tables`)
+  console.log(`  ✓ Library: ${library.library_name} (${library.library_id})`)
+  console.log('  ✓ Registered in central database')
 
-    // Insert test data for subsequent tests
-    insertTestData(result.path, library.library_id)
-    console.log('  ✓ Test data inserted')
+  // Insert test data for subsequent tests
+  insertTestData(db_path, library.library_id)
+  console.log('  ✓ Test data inserted')
 
-    return library.library_id
-  } else {
-    console.error('  ✗ Database creation failed:', result.error)
-    throw new Error('Database creation failed')
-  }
+  return library.library_id
 }
 
 // ========================================

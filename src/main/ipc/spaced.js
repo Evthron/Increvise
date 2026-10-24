@@ -305,7 +305,7 @@ async function migrateSubtreeReviewData(newDb, newLibraryId, folderPath, getCent
   try {
     await fs.access(nearestParentWorkspace?.db_path)
   } catch {
-    return { success: true, migratedFiles: 0 }
+    return
   }
 
   const subtreePrefix = path.relative(nearestParentWorkspace.folder_path, folderPath)
@@ -348,8 +348,7 @@ async function migrateSubtreeReviewData(newDb, newLibraryId, folderPath, getCent
     newDb.exec('BEGIN')
     parentDb.exec('BEGIN')
 
-    try {
-      const insertFileStmt = newDb.prepare(`
+    const insertFileStmt = newDb.prepare(`
         INSERT OR REPLACE INTO file (
           library_id,
           relative_path,
@@ -371,42 +370,42 @@ async function migrateSubtreeReviewData(newDb, newLibraryId, folderPath, getCent
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
 
-      for (const row of sourceFiles) {
-        insertFileStmt.run(
-          newLibraryId,
-          row.target_relative_path,
-          row.added_time,
-          row.last_revised_time,
-          row.review_count,
-          row.easiness,
-          row.rank,
-          row.interval,
-          row.due_time,
-          row.rotation_interval,
-          row.intermediate_interval,
-          row.extraction_count,
-          row.last_queue_change,
-          row.content_hash,
-          row.content_embedding,
-          row.content_embedding_model,
-          row.content_embedding_dim
-        )
-      }
-
-      const insertMembershipStmt = newDb.prepare(
-        'INSERT OR REPLACE INTO queue_membership (library_id, queue_name, relative_path) VALUES (?, ?, ?)'
+    for (const row of sourceFiles) {
+      insertFileStmt.run(
+        newLibraryId,
+        row.target_relative_path,
+        row.added_time,
+        row.last_revised_time,
+        row.review_count,
+        row.easiness,
+        row.rank,
+        row.interval,
+        row.due_time,
+        row.rotation_interval,
+        row.intermediate_interval,
+        row.extraction_count,
+        row.last_queue_change,
+        row.content_hash,
+        row.content_embedding,
+        row.content_embedding_model,
+        row.content_embedding_dim
       )
+    }
 
-      for (const row of sourceMemberships) {
-        const targetRelativePath = targetPathBySource.get(row.relative_path)
-        if (!targetRelativePath) {
-          continue
-        }
+    const insertMembershipStmt = newDb.prepare(
+      'INSERT OR REPLACE INTO queue_membership (library_id, queue_name, relative_path) VALUES (?, ?, ?)'
+    )
 
-        insertMembershipStmt.run(newLibraryId, row.queue_name, targetRelativePath)
+    for (const row of sourceMemberships) {
+      const targetRelativePath = targetPathBySource.get(row.relative_path)
+      if (!targetRelativePath) {
+        continue
       }
 
-      const insertNoteSourceStmt = newDb.prepare(`
+      insertMembershipStmt.run(newLibraryId, row.queue_name, targetRelativePath)
+    }
+
+    const insertNoteSourceStmt = newDb.prepare(`
         INSERT OR REPLACE INTO note_source (
           library_id,
           relative_path,
@@ -421,136 +420,93 @@ async function migrateSubtreeReviewData(newDb, newLibraryId, folderPath, getCent
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
 
-      for (const row of sourceNoteSources) {
-        const targetRelativePath = targetPathBySource.get(row.relative_path)
-        if (!targetRelativePath) {
-          continue
-        }
-
-        const targetParentPath = sourcePathSet.has(row.parent_path)
-          ? targetPathBySource.get(row.parent_path)
-          : null
-
-        insertNoteSourceStmt.run(
-          newLibraryId,
-          targetRelativePath,
-          targetParentPath,
-          row.extract_type,
-          row.range_start,
-          row.range_end,
-          row.source_hash,
-          row.source_embedding,
-          row.embedding_model,
-          row.embedding_dim
-        )
+    for (const row of sourceNoteSources) {
+      const targetRelativePath = targetPathBySource.get(row.relative_path)
+      if (!targetRelativePath) {
+        continue
       }
 
-      const deleteNoteSourceStmt = parentDb.prepare(
-        'DELETE FROM note_source WHERE library_id = ? AND relative_path = ?'
-      )
-      const deleteMembershipStmt = parentDb.prepare(
-        'DELETE FROM queue_membership WHERE library_id = ? AND relative_path = ?'
-      )
-      const deleteFileStmt = parentDb.prepare(
-        'DELETE FROM file WHERE library_id = ? AND relative_path = ?'
-      )
+      const targetParentPath = sourcePathSet.has(row.parent_path)
+        ? targetPathBySource.get(row.parent_path)
+        : null
 
-      for (const row of sourceFiles) {
-        deleteNoteSourceStmt.run(nearestParentWorkspace.library_id, row.source_relative_path)
-        deleteMembershipStmt.run(nearestParentWorkspace.library_id, row.source_relative_path)
-        deleteFileStmt.run(nearestParentWorkspace.library_id, row.source_relative_path)
-      }
-
-      newDb.exec('COMMIT')
-      parentDb.exec('COMMIT')
-    } catch (error) {
-      newDb.exec('ROLLBACK')
-      parentDb.exec('ROLLBACK')
-      throw error
+      insertNoteSourceStmt.run(
+        newLibraryId,
+        targetRelativePath,
+        targetParentPath,
+        row.extract_type,
+        row.range_start,
+        row.range_end,
+        row.source_hash,
+        row.source_embedding,
+        row.embedding_model,
+        row.embedding_dim
+      )
     }
 
-    parentDb.close()
-    return { success: true }
+    const deleteNoteSourceStmt = parentDb.prepare(
+      'DELETE FROM note_source WHERE library_id = ? AND relative_path = ?'
+    )
+    const deleteMembershipStmt = parentDb.prepare(
+      'DELETE FROM queue_membership WHERE library_id = ? AND relative_path = ?'
+    )
+    const deleteFileStmt = parentDb.prepare(
+      'DELETE FROM file WHERE library_id = ? AND relative_path = ?'
+    )
+
+    for (const row of sourceFiles) {
+      deleteNoteSourceStmt.run(nearestParentWorkspace.library_id, row.source_relative_path)
+      deleteMembershipStmt.run(nearestParentWorkspace.library_id, row.source_relative_path)
+      deleteFileStmt.run(nearestParentWorkspace.library_id, row.source_relative_path)
+    }
+
+    newDb.exec('COMMIT')
+    parentDb.exec('COMMIT')
   } catch (error) {
-    parentDb.close()
-    return { success: false, error: error.message }
+    newDb.exec('ROLLBACK')
+    parentDb.exec('ROLLBACK')
+    throw error
   }
+
+  parentDb.close()
 }
 
 async function createDatabase(folderPath, getCentralDbPath) {
-  const increviseFolder = path.join(folderPath, '.increvise')
-  const dbFilePath = path.join(increviseFolder, 'db.sqlite')
+  const increviseFolderPath = path.join(folderPath, '.increvise')
+  const dbFilePath = path.join(increviseFolderPath, 'db.sqlite')
 
+  // 1. Create Folder
+  // 2. Create new DB
+  // 3. Create schema
+  // 4. Fill in initial data
+  // 5. Migrate data from parent
+
+  // 1. Create Folder
   try {
-    await fs.mkdir(increviseFolder, { recursive: true })
-  } catch (error) {
-    return { success: false, error: `Failed to create .increvise folder: ${error.message}` }
+    await fs.mkdir(increviseFolderPath)
+  } catch (e) {
+    if (e.code !== 'EEXIST') {
+      throw e
+    }
   }
 
-  // Check if database already exists
-  try {
-    await fs.access(dbFilePath)
-    // Database exists, get its library_id
-    const db = new Database(dbFilePath, { readonly: true })
-    const library = db.prepare('SELECT library_id FROM library LIMIT 1').get()
-    db.close()
+  // 2. Create new DB
+  const db = new Database(dbFilePath)
 
-    if (library) {
-      return { success: true, path: dbFilePath, libraryId: library.library_id }
-    }
-  } catch {
-    // Database file exists but couldn't read library_id, will create new
-  }
+  // 3. Create schema
+  await migrate(db, dbFilePath)
 
-  try {
-    // Create and initialize the database
-    const db = new Database(dbFilePath)
+  // 4. Fill in data
+  const libraryId = crypto.randomUUID()
+  const libraryName = path.basename(folderPath)
+  insertInitialData(db, libraryId, libraryName)
 
-    // Run migrations to create latest schema and insert initial data
-    await migrate(db, dbFilePath)
+  // 5. Migrate data from parent
+  await migrateSubtreeReviewData(db, libraryId, folderPath, getCentralDbPath)
 
-    const libraryId = crypto.randomUUID()
-    const libraryName = path.basename(folderPath)
-    insertInitialData(db, libraryId, libraryName)
+  db.close()
 
-    // Migrate review data from parent workspace
-    const migrationResult = await migrateSubtreeReviewData(
-      db,
-      libraryId,
-      folderPath,
-      getCentralDbPath
-    )
-    if (!migrationResult.success) {
-      console.error('Failed to migrate review data to child workspace:', migrationResult.error)
-    }
-
-    db.close()
-
-    // Register in central database
-    try {
-      const centralDbPath = getCentralDbPath()
-      const centralDb = new Database(centralDbPath)
-      centralDb
-        .prepare(
-          `INSERT OR REPLACE INTO workspace_history 
-             (library_id, folder_path, folder_name, db_path, last_opened, open_count)
-             VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, 1)`
-        )
-        .run(libraryId, folderPath, libraryName, dbFilePath)
-      centralDb.close()
-    } catch (err) {
-      console.error('Failed to register workspace in central database:', err)
-      // Continue anyway - database is created successfully
-    }
-
-    return {
-      success: true,
-      path: dbFilePath,
-      libraryId,
-    }
-  } catch (err) {
-    return { success: false, error: err.message }
-  }
+  return libraryId
 }
 
 async function checkFileInQueue(filePath, libraryId, getCentralDbPath) {
