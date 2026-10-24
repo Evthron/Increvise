@@ -227,7 +227,7 @@ export class WorkspaceManager extends LitElement {
         <h3>Recent Workspaces</h3>
       </div>
       <div class="controls">
-        <button @click=${this._handleOpenFolder}>Open Folder</button>
+        <button @click=${this.handleOpenFolder}>Open Folder</button>
       </div>
       <div id="workspace-history-list">
         <div
@@ -260,9 +260,7 @@ export class WorkspaceManager extends LitElement {
             ${this.workspaces.map((workspace) => this._renderDropdownItem(workspace))}
           </sl-menu>
         </sl-dropdown>
-        <sl-button class="open-folder-btn" @click=${this._handleOpenFolder}>
-          Open Folder
-        </sl-button>
+        <sl-button class="open-folder-btn" @click=${this.handleOpenFolder}> Open Folder </sl-button>
       </div>
     `
   }
@@ -363,17 +361,12 @@ export class WorkspaceManager extends LitElement {
     }
   }
 
-  async _handleOpenFolder() {
-    try {
+  async handleOpenFolder() {
       const folderPath = await window.fileManager.selectFolder()
       if (folderPath) {
         this._handleSingleWorkspaceClick(folderPath)
         // Optimistically reload workspaces list after opening new folder
         await this.loadRecentWorkspaces()
-      }
-    } catch (error) {
-      console.error('Error selecting folder:', error)
-      alert(`Error selecting folder: ${error.message}`)
     }
   }
 
