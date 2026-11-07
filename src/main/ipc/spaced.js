@@ -9,7 +9,7 @@ import crypto from 'node:crypto'
 import Database from 'better-sqlite3'
 import { getWorkspaceDbPath } from '../db/index.js'
 import { insertInitialData } from '../db/insert-initial-data.js'
-import { migrate } from '../db/migration-workspace.js'
+import { migrate } from '../db/migration.js'
 import {
   DEFAULT_EMBEDDING_SIMILARITY_THRESHOLD,
   cosineSimilarity,
@@ -471,15 +471,14 @@ async function migrateSubtreeReviewData(newDb, newLibraryId, folderPath, getCent
   parentDb.close()
 }
 
-async function createDatabase(folderPath, getCentralDbPath) {
+async function createDatabase(folderPath, getCentralDbPath, migrationFolderPath) {
   const increviseFolderPath = path.join(folderPath, '.increvise')
   const dbFilePath = path.join(increviseFolderPath, 'db.sqlite')
 
   // 1. Create Folder
-  // 2. Create new DB
-  // 3. Create schema
-  // 4. Fill in initial data
-  // 5. Migrate data from parent
+  // 2. Create new DB schema
+  // 3. Fill in initial data
+  // 4. Migrate data from parent
 
   // 1. Create Folder
   try {
@@ -490,18 +489,17 @@ async function createDatabase(folderPath, getCentralDbPath) {
     }
   }
 
-  // 2. Create new DB
+  // 2. Create schema
+  await migrate(dbFilePath, migrationFolderPath)
+
   const db = new Database(dbFilePath)
 
-  // 3. Create schema
-  await migrate(db, dbFilePath)
-
-  // 4. Fill in data
+  // 3. Fill in data
   const libraryId = crypto.randomUUID()
   const libraryName = path.basename(folderPath)
   insertInitialData(db, libraryId, libraryName)
 
-  // 5. Migrate data from parent
+  // 4. Migrate data from parent
   await migrateSubtreeReviewData(db, libraryId, folderPath, getCentralDbPath)
 
   db.close()
@@ -1616,9 +1614,9 @@ async function updateRotationInterval(filePath, libraryId, newInterval, getCentr
   }
 }
 
-export function registerSpacedIpc(ipcMain, getCentralDbPath) {
+export function registerSpacedIpc(ipcMain, getCentralDbPath, migrationFolderPath) {
   ipcMain.handle('create-database', (_event, folderPath) =>
-    createDatabase(folderPath, getCentralDbPath)
+    createDatabase(folderPath, getCentralDbPath, migrationFolderPath)
   )
   ipcMain.handle('check-file-in-queue', (_event, filePath, libraryId) =>
     checkFileInQueue(filePath, libraryId, getCentralDbPath)

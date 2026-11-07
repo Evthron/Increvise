@@ -7,9 +7,21 @@ import fs from 'node:fs/promises'
 import os from 'os'
 import Database from 'better-sqlite3'
 import electron from 'electron'
-import { migrate as migrateCentral } from './migration-central.js'
-import { migrate as migrateWorkspace } from './migration-workspace.js'
+import { migrate } from './migration.js'
 const { app } = electron
+const CATALOG_DB_NAME = 'catalog.sqlite'
+
+const dirname = import.meta.dirname
+
+// In production build, all js files are bundled into one file, located in /out/main, so dirname is /out/main/
+// While in dev build, this file remains in the original position, so dirname is /out/main/db/
+export const CATALOG_MIGRATIONS_DIR = fs.access(path.join(dirname, 'migration-central'))
+  ? path.join(dirname, 'migration-central')
+  : path.join(dirname, 'db/migration-central')
+
+export const WORKSPACE_MIGRATIONS_DIR = fs.access(path.join(dirname, 'migration-workspace'))
+  ? path.join(dirname, 'migration-workspace')
+  : path.join(dirname, 'db/migration-workspace')
 
 // Return XDG_DATA_HOME or default ~/.local/share
 export function getXdgDataHome() {
@@ -41,29 +53,16 @@ export function getIncreviseDataDir() {
 
 // based on the getIncreviseDataDir(), return the central db path
 export function getCentralDbPath() {
-  return path.join(getIncreviseDataDir(), 'central.sqlite')
+  return path.join(getIncreviseDataDir(), CATALOG_DB_NAME)
 }
 
-export async function initializeCentralDatabase() {
-  const increviseDataDir = getIncreviseDataDir()
-  const centralDbPath = getCentralDbPath()
-
-  await fs.mkdir(increviseDataDir, { recursive: true })
-
+export async function initializeCentralDatabase(dataDir) {
+  const centralDbPath = path.join(dataDir, CATALOG_DB_NAME)
+  await fs.mkdir(getIncreviseDataDir(), { recursive: true })
   console.log('Central database path:', centralDbPath)
   try {
-    const db = new Database(centralDbPath)
-
-    // Use migration system to create/update schema
-    await migrateCentral(db, centralDbPath)
-
-    db.close()
+    await migrate(centralDbPath, CATALOG_MIGRATIONS_DIR)
     console.log('Central database initialized successfully')
-
-    // Migrate all known workspaces
-    await migrateAllWorkspaces()
-
-    return true
   } catch (err) {
     console.error('Error creating central database:', err)
     throw err
@@ -73,9 +72,7 @@ export async function initializeCentralDatabase() {
 /**
  * Migrate all workspace databases registered in central DB
  */
-export async function migrateAllWorkspaces() {
-  const centralDbPath = getCentralDbPath()
-
+export async function migrateAllWorkspaces(centralDbPath) {
   try {
     const db = new Database(centralDbPath, { readonly: true })
     const workspaces = db
@@ -105,9 +102,7 @@ export async function migrateAllWorkspaces() {
       // Open and migrate workspace database
       try {
         console.log(`[${workspaceName}] Checking migrations...`)
-        const workspaceDb = new Database(db_path)
-        await migrateWorkspace(workspaceDb, db_path)
-        workspaceDb.close()
+        await migrate(db_path, WORKSPACE_MIGRATIONS_DIR)
       } catch (err) {
         console.error(`[${workspaceName}] Failed to migrate workspace ${library_id}:`, err.message)
         // Continue with other workspaces even if one fails

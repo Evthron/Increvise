@@ -4,12 +4,18 @@
 
 import { app, BrowserWindow, ipcMain } from 'electron'
 import path from 'node:path'
-import { getCentralDbPath, initializeCentralDatabase } from './db/index.js'
+import {
+  getCentralDbPath,
+  initializeCentralDatabase,
+  getIncreviseDataDir,
+  migrateAllWorkspaces,
+} from './db/index.js'
 import { registerFileIpc } from './ipc/file.js'
 import { registerSpacedIpc } from './ipc/spaced.js'
 import { registerIncrementalIpc } from './ipc/incremental.js'
 import { registerWorkspaceIpc } from './ipc/workspace.js'
 import { registerFileWatcherIpc } from './ipc/file-watcher.js'
+import { WORKSPACE_MIGRATIONS_DIR } from './db/index.js'
 
 let mainWindow = null
 
@@ -37,7 +43,8 @@ const createWindow = () => {
 
 app.whenReady().then(async () => {
   try {
-    await initializeCentralDatabase()
+    await initializeCentralDatabase(getIncreviseDataDir())
+    await migrateAllWorkspaces(getCentralDbPath())
     console.log('Central database ready')
   } catch (error) {
     console.error('Failed to initialize central database:', error)
@@ -45,7 +52,7 @@ app.whenReady().then(async () => {
 
   // Register IPC handlers
   registerFileIpc(ipcMain, getCentralDbPath)
-  registerSpacedIpc(ipcMain, getCentralDbPath)
+  registerSpacedIpc(ipcMain, getCentralDbPath, WORKSPACE_MIGRATIONS_DIR)
   registerIncrementalIpc(ipcMain, getCentralDbPath)
   registerWorkspaceIpc(ipcMain, getCentralDbPath)
   registerFileWatcherIpc(ipcMain, getMainWindow)
