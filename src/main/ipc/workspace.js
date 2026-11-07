@@ -12,19 +12,11 @@ async function recordWorkspace(folderPath, getCentralDbPath) {
   const dbPath = path.join(folderPath, '.increvise', 'db.sqlite')
   try {
     // Get the library_id from the folder database
-    let libraryId
-    try {
-      const folderDb = new Database(dbPath, { readonly: true })
-      const library = folderDb.prepare('SELECT library_id FROM library LIMIT 1').get()
-      folderDb.close()
+    const folderDb = new Database(dbPath, { readonly: true })
+    const library = folderDb.prepare('SELECT library_id FROM library').get()
+    folderDb.close()
 
-      if (!library) {
-        return { success: false, error: 'Workspace database has no library record' }
-      }
-      libraryId = library.library_id
-    } catch (err) {
-      return { success: false, error: `Failed to read workspace database: ${err.message}` }
-    }
+    const libraryId = library.library_id
 
     const db = new Database(centralDbPath)
     const stmt = db.prepare(`
@@ -38,11 +30,11 @@ async function recordWorkspace(folderPath, getCentralDbPath) {
           last_opened = CURRENT_TIMESTAMP,
           open_count = open_count + 1
       `)
-    const info = stmt.run(libraryId, folderPath, folderName, dbPath)
+    stmt.run(libraryId, folderPath, folderName, dbPath)
     db.close()
-    return { success: true, id: info.lastInsertRowid, libraryId }
   } catch (err) {
-    return { success: false, error: err.message }
+    console.error(err.stack)
+    throw err
   }
 }
 
@@ -60,9 +52,10 @@ async function getRecentWorkspaces(limit = 20, getCentralDbPath) {
       )
       .all(limit)
     db.close()
-    return rows || []
+    return rows
   } catch (err) {
-    return []
+    console.error(err.stack)
+    throw err
   }
 }
 
