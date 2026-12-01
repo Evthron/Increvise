@@ -475,6 +475,15 @@ async function createDatabase(folderPath, getCentralDbPath, migrationFolderPath)
   const increviseFolderPath = path.join(folderPath, '.increvise')
   const dbFilePath = path.join(increviseFolderPath, 'db.sqlite')
 
+  // temporary patch to prevent re-inserting initial data into existing db
+  try {
+    await fs.access(folderPath, fs.constants.R_OK | fs.constants.W_OK)
+    const db = new Database(dbFilePath, { readonly: true })
+    const libraryId = db.prepare('select library_id from library').get().library_id
+    return libraryId
+  } catch {
+    // continue create new
+  }
   // 1. Create Folder
   // 2. Create new DB schema
   // 3. Fill in initial data
