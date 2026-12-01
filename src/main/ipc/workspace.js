@@ -41,7 +41,7 @@ async function recordFolder(folderPath, getCatalogDbPath) {
 async function getRecentFolders(limit = 20, getCatalogDbPath) {
   const catalogDbPath = getCatalogDbPath()
   try {
-    const db = new Database(catalogDbPath)
+    const db = new Database(catalogDbPath, { readonly: true })
     const rows = db
       .prepare(
         `
