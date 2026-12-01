@@ -93,8 +93,6 @@ contextBridge.exposeInMainWorld('fileManager', {
   // 4. Workspace
   recordWorkspace: (folderPath) => ipcRenderer.invoke('record-workspace', folderPath),
   getRecentWorkspaces: (limit) => ipcRenderer.invoke('get-recent-workspaces', limit),
-  updateWorkspaceStats: (folderPath, totalFiles, filesDueToday) =>
-    ipcRenderer.invoke('update-workspace-stats', folderPath, totalFiles, filesDueToday),
   removeWorkspace: (folderPath) => ipcRenderer.invoke('remove-workspace', folderPath),
 
   // 5. File Watcher

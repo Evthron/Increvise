@@ -72,17 +72,6 @@ export const mobilePlatform = {
   },
 
   /**
-   * Update workspace statistics
-   * @param {string} folderPath - Workspace DB name
-   * @param {number} totalFiles - Total file count
-   * @param {number} filesDueToday - Files due today
-   */
-  async updateWorkspaceStats(folderPath, totalFiles, filesDueToday) {
-    const { updateWorkspaceStats } = await import('./workspace.js')
-    return updateWorkspaceStats(folderPath, totalFiles, filesDueToday)
-  },
-
-  /**
    * Remove workspace from history
    * @param {string} folderPath - Workspace DB name
    */

@@ -6,12 +6,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import fs from 'node:fs/promises'
 import Database from 'better-sqlite3'
-import {
-  recordWorkspace,
-  getRecentWorkspaces,
-  updateWorkspaceStats,
-  removeWorkspace,
-} from '../src/main/ipc/workspace.js'
+import { recordWorkspace, getRecentWorkspaces, removeWorkspace } from '../src/main/ipc/workspace.js'
 import { createDatabase } from '../src/main/ipc/spaced.js'
 import test from 'node:test'
 

@@ -59,23 +59,6 @@ async function getRecentFolders(limit = 20, getCatalogDbPath) {
   }
 }
 
-async function updateWorkspaceStats(folderPath, totalFiles, filesDueToday, getCatalogDbPath) {
-  const catalogDbPath = getCatalogDbPath()
-  try {
-    const db = new Database(catalogDbPath)
-    const stmt = db.prepare(`
-        UPDATE workspace_history 
-        SET total_files = ?, files_due_today = ?
-        WHERE folder_path = ?
-      `)
-    const info = stmt.run(totalFiles, filesDueToday, folderPath)
-    db.close()
-    return { success: true, changes: info.changes }
-  } catch (err) {
-    return { success: false, error: err.message }
-  }
-}
-
 async function removeFolder(folderPath, getCatalogDbPath) {
   const catalogDbPath = getCatalogDbPath()
   try {
@@ -101,10 +84,6 @@ export function registerWorkspaceIpc(ipcMain, getCatalogDbPath) {
     getRecentFolders(limit, getCatalogDbPath)
   )
 
-  ipcMain.handle('update-workspace-stats', async (event, folderPath, totalFiles, filesDueToday) =>
-    updateWorkspaceStats(folderPath, totalFiles, filesDueToday, getCatalogDbPath)
-  )
-
   ipcMain.handle('remove-workspace', async (event, folderPath) =>
     removeFolder(folderPath, getCatalogDbPath)
   )
@@ -114,6 +93,5 @@ export function registerWorkspaceIpc(ipcMain, getCatalogDbPath) {
 export {
   recordFolder as recordWorkspace,
   getRecentFolders as getRecentWorkspaces,
-  updateWorkspaceStats,
   removeFolder as removeWorkspace,
 }

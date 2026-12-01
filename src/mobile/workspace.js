@@ -50,27 +50,6 @@ export async function getRecentWorkspaces(limit = 10) {
 }
 
 /**
- * Update workspace statistics
- * @param {string} folderPath - Workspace path
- * @param {number} totalFiles - Total number of files
- * @param {number} filesDueToday - Number of files due today
- */
-export async function updateWorkspaceStats(folderPath, totalFiles, filesDueToday) {
-  try {
-    const result = await db.run(CENTRAL_DB, WORKSPACE_QUERIES.UPDATE_STATS, [
-      totalFiles,
-      filesDueToday,
-      folderPath,
-    ])
-
-    return { success: true, changes: result.changes }
-  } catch (error) {
-    console.error('[Workspace] Failed to update workspace stats:', error)
-    return { success: false, error: error.message }
-  }
-}
-
-/**
  * Remove a workspace record (does not delete actual files)
  * @param {string} folderPath - Workspace path
  */
