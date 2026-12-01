@@ -6,8 +6,8 @@
 import path from 'node:path'
 import Database from 'better-sqlite3'
 
-async function recordWorkspace(folderPath, getCentralDbPath) {
-  const centralDbPath = getCentralDbPath()
+async function recordFolder(folderPath, getCatalogDbPath) {
+  const catalogDbPath = getCatalogDbPath()
   const folderName = path.basename(folderPath)
   const dbPath = path.join(folderPath, '.increvise', 'db.sqlite')
   try {
@@ -18,7 +18,7 @@ async function recordWorkspace(folderPath, getCentralDbPath) {
 
     const libraryId = library.library_id
 
-    const db = new Database(centralDbPath)
+    const db = new Database(catalogDbPath)
     const stmt = db.prepare(`
         INSERT INTO workspace_history 
         (library_id, folder_path, folder_name, db_path, last_opened, open_count)
@@ -38,10 +38,10 @@ async function recordWorkspace(folderPath, getCentralDbPath) {
   }
 }
 
-async function getRecentWorkspaces(limit = 20, getCentralDbPath) {
-  const centralDbPath = getCentralDbPath()
+async function getRecentFolders(limit = 20, getCatalogDbPath) {
+  const catalogDbPath = getCatalogDbPath()
   try {
-    const db = new Database(centralDbPath)
+    const db = new Database(catalogDbPath)
     const rows = db
       .prepare(
         `
@@ -59,10 +59,10 @@ async function getRecentWorkspaces(limit = 20, getCentralDbPath) {
   }
 }
 
-async function updateWorkspaceStats(folderPath, totalFiles, filesDueToday, getCentralDbPath) {
-  const centralDbPath = getCentralDbPath()
+async function updateWorkspaceStats(folderPath, totalFiles, filesDueToday, getCatalogDbPath) {
+  const catalogDbPath = getCatalogDbPath()
   try {
-    const db = new Database(centralDbPath)
+    const db = new Database(catalogDbPath)
     const stmt = db.prepare(`
         UPDATE workspace_history 
         SET total_files = ?, files_due_today = ?
@@ -76,10 +76,10 @@ async function updateWorkspaceStats(folderPath, totalFiles, filesDueToday, getCe
   }
 }
 
-async function removeWorkspace(folderPath, getCentralDbPath) {
-  const centralDbPath = getCentralDbPath()
+async function removeFolder(folderPath, getCatalogDbPath) {
+  const catalogDbPath = getCatalogDbPath()
   try {
-    const db = new Database(centralDbPath)
+    const db = new Database(catalogDbPath)
     const stmt = db.prepare(`
       DELETE FROM workspace_history 
       WHERE folder_path = ?
@@ -92,23 +92,28 @@ async function removeWorkspace(folderPath, getCentralDbPath) {
   }
 }
 
-export function registerWorkspaceIpc(ipcMain, getCentralDbPath) {
+export function registerWorkspaceIpc(ipcMain, getCatalogDbPath) {
   ipcMain.handle('record-workspace', async (event, folderPath) =>
-    recordWorkspace(folderPath, getCentralDbPath)
+    recordFolder(folderPath, getCatalogDbPath)
   )
 
   ipcMain.handle('get-recent-workspaces', async (event, limit = 20) =>
-    getRecentWorkspaces(limit, getCentralDbPath)
+    getRecentFolders(limit, getCatalogDbPath)
   )
 
   ipcMain.handle('update-workspace-stats', async (event, folderPath, totalFiles, filesDueToday) =>
-    updateWorkspaceStats(folderPath, totalFiles, filesDueToday, getCentralDbPath)
+    updateWorkspaceStats(folderPath, totalFiles, filesDueToday, getCatalogDbPath)
   )
 
   ipcMain.handle('remove-workspace', async (event, folderPath) =>
-    removeWorkspace(folderPath, getCentralDbPath)
+    removeFolder(folderPath, getCatalogDbPath)
   )
 }
 
 // Export functions for testing
-export { recordWorkspace, getRecentWorkspaces, updateWorkspaceStats, removeWorkspace }
+export {
+  recordFolder as recordWorkspace,
+  getRecentFolders as getRecentWorkspaces,
+  updateWorkspaceStats,
+  removeFolder as removeWorkspace,
+}
