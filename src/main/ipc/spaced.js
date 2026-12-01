@@ -477,7 +477,6 @@ async function createDatabase(folderPath, getCentralDbPath, migrationFolderPath)
 
   // temporary patch to prevent re-inserting initial data into existing db
   try {
-    await fs.access(folderPath, fs.constants.R_OK | fs.constants.W_OK)
     const db = new Database(dbFilePath, { readonly: true })
     const libraryId = db.prepare('select library_id from library').get().library_id
     return libraryId
