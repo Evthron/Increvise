@@ -227,7 +227,7 @@ export class WorkspaceManager extends LitElement {
   _renderDesktop() {
     return html`
       <div class="workspace-dropdown">
-        <sl-dropdown>
+        <sl-dropdown sync="width">
           <sl-button slot="trigger" caret>${this.currentWorkspaceName}</sl-button>
           <sl-menu @sl-select=${this._handleMenuSelect}>
             <sl-menu-item value="all-workspaces" ?checked=${window.mode?.allWorkspace}>
