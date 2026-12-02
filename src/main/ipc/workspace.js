@@ -13,10 +13,8 @@ async function recordFolder(folderPath, getCatalogDbPath) {
   try {
     // Get the library_id from the folder database
     const folderDb = new Database(dbPath, { readonly: true })
-    const library = folderDb.prepare('SELECT library_id FROM library').get()
+    const libraryId = folderDb.prepare('SELECT library_id FROM library').get().library_id
     folderDb.close()
-
-    const libraryId = library.library_id
 
     const db = new Database(catalogDbPath)
     const stmt = db.prepare(`
