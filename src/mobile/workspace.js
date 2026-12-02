@@ -55,12 +55,10 @@ export async function getRecentWorkspaces(limit = 10) {
  */
 export async function removeWorkspace(folderPath) {
   try {
-    const result = await db.run(CENTRAL_DB, WORKSPACE_QUERIES.REMOVE, [folderPath])
-
-    return { success: true, changes: result.changes }
+    await db.run(CENTRAL_DB, WORKSPACE_QUERIES.REMOVE, [folderPath])
   } catch (error) {
     console.error('[Workspace] Failed to remove workspace:', error)
-    return { success: false, error: error.message }
+    throw error
   }
 }
 

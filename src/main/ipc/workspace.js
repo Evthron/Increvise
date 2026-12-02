@@ -32,9 +32,9 @@ async function recordFolder(folderPath, getCatalogDbPath) {
       `)
     stmt.run(libraryId, folderPath, folderName, dbPath)
     db.close()
-  } catch (err) {
-    console.error(err.stack)
-    throw err
+  } catch (e) {
+    console.error(e.stack)
+    throw e
   }
 }
 
@@ -53,9 +53,9 @@ async function getRecentFolders(limit = 20, getCatalogDbPath) {
       .all(limit)
     db.close()
     return rows
-  } catch (err) {
-    console.error(err.stack)
-    throw err
+  } catch (e) {
+    console.error(e.stack)
+    throw e
   }
 }
 
@@ -67,11 +67,11 @@ async function removeFolder(folderPath, getCatalogDbPath) {
       DELETE FROM workspace_history 
       WHERE folder_path = ?
     `)
-    const info = stmt.run(folderPath)
+    stmt.run(folderPath)
     db.close()
-    return { success: true, changes: info.changes }
-  } catch (err) {
-    return { success: false, error: err.message }
+  } catch (e) {
+    console.error(e.stack)
+    throw e
   }
 }
 
