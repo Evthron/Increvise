@@ -22,21 +22,6 @@ export class WorkspaceManager extends LitElement {
       background-color: var(--bg-sidebar);
     }
 
-    .workspace-history-header {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border-color);
-      background-color: var(--toolbar-bg);
-    }
-
-    .workspace-history-header h3 {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      letter-spacing: 0.5px;
-      margin: 0;
-    }
-
     .controls {
       padding: 8px;
       display: flex;
@@ -223,9 +208,6 @@ export class WorkspaceManager extends LitElement {
 
   _renderMobile() {
     return html`
-      <div class="workspace-history-header">
-        <h3>Recent Workspaces</h3>
-      </div>
       <div class="controls">
         <button @click=${this.handleOpenFolder}>Open Folder</button>
       </div>
@@ -244,9 +226,6 @@ export class WorkspaceManager extends LitElement {
 
   _renderDesktop() {
     return html`
-      <div class="workspace-history-header">
-        <h3>Workspace</h3>
-      </div>
       <div class="workspace-dropdown">
         <sl-dropdown>
           <sl-button slot="trigger" caret>${this.currentWorkspaceName}</sl-button>
