@@ -353,7 +353,7 @@ export class WorkspaceManager extends LitElement {
         console.warn('fileManager not yet initialized')
         return
       }
-      const workspaces = await window.fileManager.getRecentWorkspaces()
+      const workspaces = await window.fileManager.getRecentFolders()
       this.workspaces = workspaces || []
       this._updateCurrentWorkspaceName()
     } catch (error) {
@@ -406,7 +406,7 @@ export class WorkspaceManager extends LitElement {
     }
 
     try {
-      await window.fileManager.removeWorkspace(folderPath)
+      await window.fileManager.removeFolder(folderPath)
       this.workspaces = this.workspaces.filter((ws) => ws.folder_path !== folderPath)
 
       const removedCurrentWorkspace = window.currentFile?.rootPath === folderPath

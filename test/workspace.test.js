@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import fs from 'node:fs/promises'
 import Database from 'better-sqlite3'
-import { recordWorkspace, getRecentWorkspaces, removeWorkspace } from '../src/main/ipc/workspace.js'
+import { recordFolder, getRecentFolders, removeFolder } from '../src/main/ipc/workspace.js'
 import { createDatabase } from '../src/main/ipc/spaced.js'
 import test from 'node:test'
 
@@ -71,8 +71,8 @@ async function test1_record(folderPath, getCentralDbPath) {
   const res = await createDatabase(folderPath, getCentralDbPath)
   console.log('createDatabase:', res.success, res.path, res.libraryId)
 
-  const result = await recordWorkspace(folderPath, getCentralDbPath)
-  console.log('recordWorkspace:', result.success, result.id)
+  const result = await recordFolder(folderPath, getCentralDbPath)
+  console.log('recordFolder:', result.success, result.id)
 }
 
 test1_record(TEST_WORKSPACE, getCentralDbPath)

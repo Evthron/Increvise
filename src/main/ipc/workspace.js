@@ -76,22 +76,18 @@ async function removeFolder(folderPath, getCatalogDbPath) {
 }
 
 export function registerWorkspaceIpc(ipcMain, getCatalogDbPath) {
-  ipcMain.handle('record-workspace', async (event, folderPath) =>
+  ipcMain.handle('record-folder', async (event, folderPath) =>
     recordFolder(folderPath, getCatalogDbPath)
   )
 
-  ipcMain.handle('get-recent-workspaces', async (event, limit = 20) =>
+  ipcMain.handle('get-recent-folders', async (event, limit = 20) =>
     getRecentFolders(limit, getCatalogDbPath)
   )
 
-  ipcMain.handle('remove-workspace', async (event, folderPath) =>
+  ipcMain.handle('remove-folder', async (event, folderPath) =>
     removeFolder(folderPath, getCatalogDbPath)
   )
 }
 
 // Export functions for testing
-export {
-  recordFolder as recordWorkspace,
-  getRecentFolders as getRecentWorkspaces,
-  removeFolder as removeWorkspace,
-}
+export { recordFolder, getRecentFolders, removeFolder }

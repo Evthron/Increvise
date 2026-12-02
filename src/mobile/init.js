@@ -48,7 +48,7 @@ export async function initMobilePlatform() {
  */
 export async function getMobileWorkspaces() {
   try {
-    const workspaces = await mobilePlatform.getRecentWorkspaces(50)
+    const workspaces = await mobilePlatform.getRecentFolders(50)
     return { success: true, workspaces }
   } catch (error) {
     console.error('[Mobile] Failed to get workspaces:', error)

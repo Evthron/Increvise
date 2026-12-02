@@ -92,9 +92,9 @@ contextBridge.exposeInMainWorld('fileManager', {
     ipcRenderer.invoke('extract-html', filePath, selectedText, childFileName, libraryId),
 
   // 4. Workspace
-  recordWorkspace: (folderPath) => ipcRenderer.invoke('record-workspace', folderPath),
-  getRecentWorkspaces: (limit) => ipcRenderer.invoke('get-recent-workspaces', limit),
-  removeWorkspace: (folderPath) => ipcRenderer.invoke('remove-workspace', folderPath),
+  recordFolder: (folderPath) => ipcRenderer.invoke('record-folder', folderPath),
+  getRecentFolders: (limit) => ipcRenderer.invoke('get-recent-folders', limit),
+  removeFolder: (folderPath) => ipcRenderer.invoke('remove-folder', folderPath),
 
   // 5. File Watcher
   startWatchingWorkspace: (workspacePath) =>

@@ -57,17 +57,17 @@ export const mobilePlatform = {
    * Get recent workspaces list
    * @param {number} limit - Maximum number of workspaces to return
    */
-  async getRecentWorkspaces(limit = 10) {
-    const { getRecentWorkspaces } = await import('./workspace.js')
-    return getRecentWorkspaces(limit)
+  async getRecentFolders(limit = 10) {
+    const { getRecentFolders } = await import('./workspace.js')
+    return getRecentFolders(limit)
   },
 
   /**
    * Record workspace access (handled during importWorkspace)
    * @param {string} _folderPath - Workspace DB name
    */
-  async recordWorkspace(_folderPath) {
-    console.warn('[Mobile] recordWorkspace handled by importWorkspace on mobile')
+  async recordFolder(_folderPath) {
+    console.warn('[Mobile] recordFolder handled by importWorkspace on mobile')
     return { success: true }
   },
 
@@ -75,9 +75,9 @@ export const mobilePlatform = {
    * Remove workspace from history
    * @param {string} folderPath - Workspace DB name
    */
-  async removeWorkspace(folderPath) {
-    const { removeWorkspace } = await import('./workspace.js')
-    return removeWorkspace(folderPath)
+  async removeFolder(folderPath) {
+    const { removeFolder } = await import('./workspace.js')
+    return removeFolder(folderPath)
   },
 
   /**
@@ -128,8 +128,8 @@ export const mobilePlatform = {
    */
   async getAllFilesForRevision() {
     try {
-      const { getRecentWorkspaces } = await import('./workspace.js')
-      const workspaces = await getRecentWorkspaces(100)
+      const { getRecentFolders } = await import('./workspace.js')
+      const workspaces = await getRecentFolders(100)
 
       const allFiles = []
 
@@ -206,8 +206,8 @@ export const mobilePlatform = {
    */
   async getAllFilesIncludingFuture() {
     try {
-      const { getRecentWorkspaces } = await import('./workspace.js')
-      const workspaces = await getRecentWorkspaces(100)
+      const { getRecentFolders } = await import('./workspace.js')
+      const workspaces = await getRecentFolders(100)
 
       const allFiles = []
 
@@ -287,8 +287,8 @@ export const mobilePlatform = {
    */
   async moveFileToQueue(filePath, libraryId, targetQueue) {
     try {
-      const { getRecentWorkspaces } = await import('./workspace.js')
-      const workspaces = await getRecentWorkspaces(100)
+      const { getRecentFolders } = await import('./workspace.js')
+      const workspaces = await getRecentFolders(100)
 
       // Find workspace containing this library
       const workspace = workspaces.find(async (ws) => {
@@ -375,8 +375,8 @@ export const mobilePlatform = {
    */
   async forgetFile(filePath, libraryId) {
     try {
-      const { getRecentWorkspaces } = await import('./workspace.js')
-      const workspaces = await getRecentWorkspaces(100)
+      const { getRecentFolders } = await import('./workspace.js')
+      const workspaces = await getRecentFolders(100)
 
       // Find workspace containing this library
       let dbName = null
@@ -440,8 +440,8 @@ export const mobilePlatform = {
    */
   async updateFileRank(filePath, libraryId, newRank) {
     try {
-      const { getRecentWorkspaces } = await import('./workspace.js')
-      const workspaces = await getRecentWorkspaces(100)
+      const { getRecentFolders } = await import('./workspace.js')
+      const workspaces = await getRecentFolders(100)
 
       // Find workspace containing this library
       let dbName = null
@@ -495,8 +495,8 @@ export const mobilePlatform = {
    */
   async updateIntermediateInterval(filePath, libraryId, newInterval) {
     try {
-      const { getRecentWorkspaces } = await import('./workspace.js')
-      const workspaces = await getRecentWorkspaces(100)
+      const { getRecentFolders } = await import('./workspace.js')
+      const workspaces = await getRecentFolders(100)
 
       // Find workspace containing this library
       let dbName = null
@@ -539,8 +539,8 @@ export const mobilePlatform = {
    */
   async updateRotationInterval(filePath, libraryId, newInterval) {
     try {
-      const { getRecentWorkspaces } = await import('./workspace.js')
-      const workspaces = await getRecentWorkspaces(100)
+      const { getRecentFolders } = await import('./workspace.js')
+      const workspaces = await getRecentFolders(100)
 
       // Find workspace containing this library
       let dbName = null
@@ -585,8 +585,8 @@ export const mobilePlatform = {
    */
   async getDirectoryTree(path, libraryId) {
     try {
-      const { getRecentWorkspaces } = await import('./workspace.js')
-      const workspaces = await getRecentWorkspaces(100)
+      const { getRecentFolders } = await import('./workspace.js')
+      const workspaces = await getRecentFolders(100)
 
       // Find workspace containing this library
       let workspace = null
@@ -734,8 +734,8 @@ export const mobilePlatform = {
    */
   async checkFileInQueue(filePath, libraryId) {
     try {
-      const { getRecentWorkspaces } = await import('./workspace.js')
-      const workspaces = await getRecentWorkspaces(100)
+      const { getRecentFolders } = await import('./workspace.js')
+      const workspaces = await getRecentFolders(100)
 
       // Find workspace containing this library
       let dbName = null

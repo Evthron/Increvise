@@ -139,7 +139,7 @@ export class FileManager extends LitElement {
     window.mode.allWorkspace = true
 
     try {
-      const workspaces = await window.fileManager.getRecentWorkspaces()
+      const workspaces = await window.fileManager.getRecentFolders()
       const combined = []
 
       // Loop through each workspace and get its directory tree
@@ -191,7 +191,7 @@ export class FileManager extends LitElement {
       }
     }
 
-    await window.fileManager.recordWorkspace(folderPath)
+    await window.fileManager.recordFolder(folderPath)
     console.log('Workspace recorded in central database')
 
     try {
@@ -249,7 +249,7 @@ export class FileManager extends LitElement {
       console.error('Error getting library ID from workspace:', error)
     }
 
-    await window.fileManager.recordWorkspace(folderPath)
+    await window.fileManager.recordFolder(folderPath)
     console.log('Workspace recorded in central database')
 
     // On mobile, skip directory tree loading (read-only mode)

@@ -15,7 +15,7 @@ const REQUIRED_WORKSPACE_VERSION = 2 // Minimum workspace DB version required
  * @param {string} folderName - Workspace name
  * @param {string} dbName - Workspace database name
  */
-export async function recordWorkspace(libraryId, folderPath, folderName, dbName) {
+export async function recordFolder(libraryId, folderPath, folderName, dbName) {
   try {
     const result = await db.run(CENTRAL_DB, WORKSPACE_QUERIES.RECORD, [
       libraryId,
@@ -39,7 +39,7 @@ export async function recordWorkspace(libraryId, folderPath, folderName, dbName)
  * Get the list of recent workspaces
  * @param {number} limit - Limit on the number of results
  */
-export async function getRecentWorkspaces(limit = 10) {
+export async function getRecentFolders(limit = 10) {
   try {
     const rows = await db.getAll(CENTRAL_DB, WORKSPACE_QUERIES.GET_RECENT, [limit])
     return rows || []
@@ -53,7 +53,7 @@ export async function getRecentWorkspaces(limit = 10) {
  * Remove a workspace record (does not delete actual files)
  * @param {string} folderPath - Workspace path
  */
-export async function removeWorkspace(folderPath) {
+export async function removeFolder(folderPath) {
   try {
     await db.run(CENTRAL_DB, WORKSPACE_QUERIES.REMOVE, [folderPath])
   } catch (error) {
@@ -94,7 +94,7 @@ export async function importWorkspace(workspaceDbName) {
     }
 
     // 4. Register this workspace in the Central DB
-    const result = await recordWorkspace(
+    const result = await recordFolder(
       library.library_id,
       workspaceDbName, // On mobile, we use the database name as the path
       library.library_name,
