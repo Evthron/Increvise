@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('fileManager', {
 
   // 2. Spaced Repetition
   createDatabase: (dbPath) => ipcRenderer.invoke('create-database', dbPath),
+  getLibraryId: (dbPath) => ipcRenderer.invoke('get-library-id', dbPath),
   checkFileInQueue: (filePath, libraryId) =>
     ipcRenderer.invoke('check-file-in-queue', filePath, libraryId),
   addFileToQueue: (filePath, libraryId) =>

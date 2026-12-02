@@ -475,14 +475,16 @@ async function createDatabase(folderPath, getCentralDbPath, migrationFolderPath)
   const increviseFolderPath = path.join(folderPath, '.increvise')
   const dbFilePath = path.join(increviseFolderPath, 'db.sqlite')
 
-  // temporary patch to prevent re-inserting initial data into existing db
   try {
-    const db = new Database(dbFilePath, { readonly: true })
-    const libraryId = db.prepare('select library_id from library').get().library_id
-    return libraryId
-  } catch {
-    // continue create new
+    await fs.access(dbFilePath, fs.constants.R_OK | fs.constants.W_OK)
+    throw Error('Database already created')
+  } catch (e) {
+    if (e.code !== 'ENOENT') {
+      throw e
+    }
+    // Continue creating database when database doesn't exist
   }
+
   // 1. Create Folder
   // 2. Create new DB schema
   // 3. Fill in initial data
@@ -513,6 +515,18 @@ async function createDatabase(folderPath, getCentralDbPath, migrationFolderPath)
   db.close()
 
   return libraryId
+}
+
+async function getLibraryId(folderPath) {
+  const increviseFolderPath = path.join(folderPath, '.increvise')
+  const dbFilePath = path.join(increviseFolderPath, 'db.sqlite')
+  try {
+    const db = new Database(dbFilePath, { readonly: true })
+    const libraryId = db.prepare('select library_id from library').get().library_id
+    return libraryId
+  } catch (e) {
+    throw Error('No database yet')
+  }
 }
 
 async function checkFileInQueue(filePath, libraryId, getCentralDbPath) {
@@ -1626,6 +1640,7 @@ export function registerSpacedIpc(ipcMain, getCentralDbPath, migrationFolderPath
   ipcMain.handle('create-database', (_event, folderPath) =>
     createDatabase(folderPath, getCentralDbPath, migrationFolderPath)
   )
+  ipcMain.handle('get-library-id', (_event, folderPath) => getLibraryId(folderPath))
   ipcMain.handle('check-file-in-queue', (_event, filePath, libraryId) =>
     checkFileInQueue(filePath, libraryId, getCentralDbPath)
   )
@@ -1695,6 +1710,7 @@ export {
   getFilesIncludingFuture,
   getAllFilesForRevision,
   getAllFilesIncludingFuture,
+  getLibraryId,
   updateRevisionFeedback,
   handleSpacedFeedback,
   forgetFile,
