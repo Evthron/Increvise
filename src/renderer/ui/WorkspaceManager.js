@@ -183,7 +183,7 @@ export class WorkspaceManager extends LitElement {
 
       // Listen for workspace changes
       window.addEventListener('workspace-changed', () => {
-        this._updateCurrentWorkspaceName()
+        this.updateCurrentWorkspaceName()
       })
     }
   }
@@ -194,7 +194,7 @@ export class WorkspaceManager extends LitElement {
     if (window.fileManager) {
       this._fileManagerReady = true
       await this.loadRecentWorkspaces()
-      this._updateCurrentWorkspaceName()
+      this.updateCurrentWorkspaceName()
     }
   }
 
@@ -214,7 +214,7 @@ export class WorkspaceManager extends LitElement {
       <div id="workspace-history-list">
         <div
           class="workspace-item all-workspaces-item ${window.mode?.allWorkspace ? 'selected' : ''}"
-          @click=${() => this._handleAllWorkspacesClick()}
+          @click=${this.handleAllWorkspacesClick()}
         >
           All Workspaces
         </div>
@@ -229,7 +229,7 @@ export class WorkspaceManager extends LitElement {
       <div class="workspace-dropdown">
         <sl-dropdown sync="width">
           <sl-button slot="trigger" caret>${this.currentWorkspaceName}</sl-button>
-          <sl-menu @sl-select=${this._handleMenuSelect}>
+          <sl-menu @sl-select=${this.handleMenuSelect}>
             <sl-menu-item value="all-workspaces" ?checked=${window.mode?.allWorkspace}>
               <div class="workspace-item-label">
                 <span class="workspace-name">All Workspaces</span>
@@ -252,7 +252,7 @@ export class WorkspaceManager extends LitElement {
     return html`
       <div
         class="workspace-item ${isSelected ? 'selected' : ''}"
-        @click=${() => this._handleSingleWorkspaceClick(workspace.folder_path)}
+        @click=${this.handleSingleWorkspaceClick(workspace.folder_path)}
         title=${workspace.folder_path}
       >
         <div class="workspace-item-main">
@@ -302,7 +302,7 @@ export class WorkspaceManager extends LitElement {
     `
   }
 
-  _updateCurrentWorkspaceName() {
+  updateCurrentWorkspaceName() {
     if (window.mode?.allWorkspace) {
       this.currentWorkspaceName = 'All Workspaces'
     } else {
@@ -316,13 +316,13 @@ export class WorkspaceManager extends LitElement {
     }
   }
 
-  _handleMenuSelect(event) {
+  handleMenuSelect(event) {
     const value = event.detail.item.value
 
     if (value === 'all-workspaces') {
-      this._handleAllWorkspacesClick()
+      this.handleAllWorkspacesClick()
     } else {
-      this._handleSingleWorkspaceClick(value)
+      this.handleSingleWorkspaceClick(value)
     }
   }
 
@@ -334,7 +334,7 @@ export class WorkspaceManager extends LitElement {
       }
       const workspaces = await window.fileManager.getRecentFolders()
       this.workspaces = workspaces || []
-      this._updateCurrentWorkspaceName()
+      this.updateCurrentWorkspaceName()
     } catch (error) {
       console.error('Error loading recent workspaces:', error)
     }
@@ -343,36 +343,24 @@ export class WorkspaceManager extends LitElement {
   async handleOpenFolder() {
     const folderPath = await window.fileManager.selectFolder()
     if (folderPath) {
-      this._handleSingleWorkspaceClick(folderPath)
+      this.handleSingleWorkspaceClick(folderPath)
       // Optimistically reload workspaces list after opening new folder
       await this.loadRecentWorkspaces()
     }
   }
 
-  _handleAllWorkspacesClick() {
-    // Dispatch event for switching to all workspaces mode
-    this.dispatchEvent(
-      new CustomEvent('workspace-selected', {
-        detail: { isAllWorkspacesMode: true },
-        bubbles: true,
-        composed: true,
-      })
-    )
-    this._updateCurrentWorkspaceName()
+  handleSingleWorkspaceClick(folderPath) {
+    const fileManager = document.querySelector('file-manager')
+    fileManager.handleWorkspaceSelected(folderPath, false)
+    this.updateCurrentWorkspaceName()
   }
 
-  _handleSingleWorkspaceClick(folderPath) {
-    // Dispatch event for opening a specific workspace
-    this.dispatchEvent(
-      new CustomEvent('workspace-selected', {
-        detail: { folderPath, isAllWorkspacesMode: false },
-        bubbles: true,
-        composed: true,
-      })
-    )
-    this._updateCurrentWorkspaceName()
+  handleAllWorkspacesClick() {
+    const fileManager = document.querySelector('file-manager')
+    fileManager.handleWorkspaceSelected(undefined, true)
+    this.updateCurrentWorkspaceName()
+    this.updateCurrentWorkspaceName()
   }
-
   async _handleRemoveWorkspace(event, folderPath) {
     event.stopPropagation()
     event.preventDefault()
@@ -390,9 +378,9 @@ export class WorkspaceManager extends LitElement {
 
       const removedCurrentWorkspace = window.currentFile?.rootPath === folderPath
       if (removedCurrentWorkspace || window.mode?.allWorkspace) {
-        this._handleAllWorkspacesClick()
+        this.handleAllWorkspacesClick()
       } else {
-        this._updateCurrentWorkspaceName()
+        this.updateCurrentWorkspaceName()
       }
     } catch (error) {
       console.error('Error removing workspace:', error)

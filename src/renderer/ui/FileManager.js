@@ -44,15 +44,7 @@ export class FileManager extends LitElement {
     this._handleFileSystemChange = this._handleFileSystemChange.bind(this)
   }
 
-  async connectedCallback() {
-    super.connectedCallback()
-    // Listen for workspace selection events from WorkspaceManager
-    window.addEventListener('workspace-selected', this._handleWorkspaceSelected)
-  }
-
-  _handleWorkspaceSelected = async (event) => {
-    const { folderPath, isAllWorkspacesMode } = event.detail
-
+  handleWorkspaceSelected = async (folderPath, isAllWorkspacesMode) => {
     if (isAllWorkspacesMode) {
       await this._openAllWorkspaces()
     } else if (this.isMobile) {
@@ -75,7 +67,6 @@ export class FileManager extends LitElement {
 
   disconnectedCallback() {
     super.disconnectedCallback()
-    window.removeEventListener('workspace-selected', this._handleWorkspaceSelected)
     this.removeEventListener('tree-refresh-needed', this._handleTreeRefresh)
 
     // Remove file system change listener
