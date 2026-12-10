@@ -15,13 +15,15 @@ const dirname = import.meta.dirname
 
 // In production build, all js files are bundled into one file, located in /out/main, so dirname is /out/main/
 // While in dev build, this file remains in the original position, so dirname is /out/main/db/
-export const CATALOG_MIGRATIONS_DIR = fs.access(path.join(dirname, 'migration-central'))
-  ? path.join(dirname, 'migration-central')
-  : path.join(dirname, 'db/migration-central')
+export const CATALOG_MIGRATIONS_DIR =
+  process.env.NODE_ENV === 'development'
+    ? path.join(dirname, 'migration-central')
+    : path.join(dirname, 'db/migration-central')
 
-export const WORKSPACE_MIGRATIONS_DIR = fs.access(path.join(dirname, 'migration-workspace'))
-  ? path.join(dirname, 'migration-workspace')
-  : path.join(dirname, 'db/migration-workspace')
+export const WORKSPACE_MIGRATIONS_DIR =
+  process.env.NODE_ENV === 'development'
+    ? path.join(dirname, 'migration-workspace')
+    : path.join(dirname, 'db/migration-workspace')
 
 // Return XDG_DATA_HOME or default ~/.local/share
 export function getXdgDataHome() {
