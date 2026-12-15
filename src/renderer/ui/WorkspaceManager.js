@@ -172,30 +172,14 @@ export class WorkspaceManager extends LitElement {
     super()
     this.workspaces = []
     this.currentWorkspaceName = 'Select Workspace'
-    this._fileManagerReady = false
-
-    // Listen for fileManager ready event (mobile)
-    if (typeof window !== 'undefined') {
-      window.addEventListener('filemanager-ready', () => {
-        this._fileManagerReady = true
-        this.loadRecentWorkspaces()
-      })
-
-      // Listen for workspace changes
-      window.addEventListener('workspace-changed', () => {
-        this.updateCurrentWorkspaceName()
-      })
-    }
+    this.loadRecentWorkspaces()
+    this.updateCurrentWorkspaceName()
   }
 
   async connectedCallback() {
     super.connectedCallback()
-    // Only load if fileManager is already available (desktop) or ready (mobile)
-    if (window.fileManager) {
-      this._fileManagerReady = true
-      await this.loadRecentWorkspaces()
-      this.updateCurrentWorkspaceName()
-    }
+    await this.loadRecentWorkspaces()
+    this.updateCurrentWorkspaceName()
   }
 
   render() {
@@ -328,10 +312,6 @@ export class WorkspaceManager extends LitElement {
 
   async loadRecentWorkspaces() {
     try {
-      if (!window.fileManager) {
-        console.warn('fileManager not yet initialized')
-        return
-      }
       const workspaces = await window.fileManager.getRecentFolders()
       this.workspaces = workspaces || []
       this.updateCurrentWorkspaceName()
@@ -358,7 +338,6 @@ export class WorkspaceManager extends LitElement {
   handleAllWorkspacesClick() {
     const fileManager = document.querySelector('file-manager')
     fileManager.handleWorkspaceSelected(undefined, true)
-    this.updateCurrentWorkspaceName()
     this.updateCurrentWorkspaceName()
   }
   async _handleRemoveWorkspace(event, folderPath) {
