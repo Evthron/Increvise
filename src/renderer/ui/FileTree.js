@@ -151,7 +151,7 @@ export class FileTree extends LitElement {
     e.stopPropagation()
 
     try {
-      await window.fileManager.addFileToQueue(item.path, item.library_id)
+      await window.fileManager.addFileToQueue(item.path, item.libraryId)
       item.inQueue = true
       this.requestUpdate()
 
