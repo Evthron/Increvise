@@ -13,7 +13,12 @@ async function selectFolder() {
   const { canceled, filePaths } = await dialog.showOpenDialog({
     properties: ['openDirectory'],
   })
-  return filePaths[0] // When cancelled filePaths is [], so returns undefined.
+
+  if (filePaths[0].endsWith(path.sep)) {
+    return filePaths[0].slice(0, filePaths[0].lastIndexOf(path.sep))
+  } else {
+    return filePaths[0] // When cancelled filePaths is [], so returns undefined.
+  }
 }
 
 async function getDirectoryTree(dirPath, libraryId = null, getCentralDbPath = null) {
