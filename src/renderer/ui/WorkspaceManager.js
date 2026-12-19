@@ -6,6 +6,7 @@
 // Manages workspace history and workspace switching
 
 import { LitElement, html, css } from 'lit'
+import { basename } from './path.js'
 
 export class WorkspaceManager extends LitElement {
   static properties = {
@@ -166,6 +167,14 @@ export class WorkspaceManager extends LitElement {
       background: var(--border-color);
       margin: 4px 0;
     }
+
+    /* https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/pointer-events */
+    span {
+      pointer-events: none;
+    }
+    .workspace-item-label {
+      pointer-events: none;
+    }
   `
 
   constructor() {
@@ -213,8 +222,8 @@ export class WorkspaceManager extends LitElement {
       <div class="workspace-dropdown">
         <sl-dropdown sync="width">
           <sl-button slot="trigger" caret>${this.currentWorkspaceName}</sl-button>
-          <sl-menu @sl-select=${this.handleMenuSelect}>
-            <sl-menu-item value="all-workspaces" ?checked=${window.mode?.allWorkspace}>
+          <sl-menu>
+            <sl-menu-item value="all-workspaces">
               <div class="workspace-item-label">
                 <span class="workspace-name">All Workspaces</span>
               </div>
@@ -259,15 +268,8 @@ export class WorkspaceManager extends LitElement {
   }
 
   _renderDropdownItem(workspace) {
-    const isSelected =
-      !window.mode?.allWorkspace && window.currentFile?.rootPath === workspace.folder_path
-
     return html`
-      <sl-menu-item
-        value=${workspace.folder_path}
-        ?checked=${isSelected}
-        title=${workspace.folder_path}
-      >
+      <sl-menu-item value=${workspace.folder_path} @click=${this._menuItemClickHandler}>
         <div class="workspace-item-label">
           <span class="workspace-name">${workspace.folder_name}</span>
           <span class="workspace-meta">
@@ -276,14 +278,36 @@ export class WorkspaceManager extends LitElement {
               : ''}
           </span>
         </div>
-        <sl-icon-button
-          slot="suffix"
-          name="trash"
-          label="Remove workspace"
-          @click=${(event) => this._handleRemoveWorkspace(event, workspace.folder_path)}
-        ></sl-icon-button>
+        <sl-icon-button slot="suffix" name="trash" label="Remove workspace"></sl-icon-button>
       </sl-menu-item>
     `
+  }
+
+  async _menuItemClickHandler(e) {
+    // why console.log(e)'s 'target' attribute shown in dev tool's console is the hosting element,
+    // while printing console.log(e.target) directly shows the button?
+    if (e.target.localName === 'sl-menu-item') {
+      const folderPath = e.target.value
+      const fileManager = document.querySelector('file-manager')
+      fileManager.handleWorkspaceSelected(folderPath, false)
+      this.updateCurrentWorkspaceName()
+    }
+    // trash button
+    else if (e.target.localName === 'sl-icon-button') {
+      const folder_path = e.currentTarget.value
+      const displayName = basename(folder_path)
+      const confirmed = confirm(`Remove workspace "${displayName}" from history?`)
+      if (!confirmed) {
+        return
+      }
+      try {
+        await window.fileManager.removeFolder(folder_path)
+        this.loadRecentWorkspaces()
+      } catch (error) {
+        console.error('Error removing workspace:', error)
+        alert(`Error removing workspace: ${error.message}`)
+      }
+    }
   }
 
   updateCurrentWorkspaceName() {
