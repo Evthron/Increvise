@@ -58,17 +58,9 @@ export class WorkspaceManager extends LitElement {
       gap: 8px;
     }
 
-    sl-dropdown {
-      width: 100%;
-    }
-
     sl-button {
       width: 100%;
       overflow: hidden;
-    }
-
-    .open-folder-btn {
-      width: 100%;
     }
 
     sl-menu-item::part(base) {
@@ -162,12 +154,6 @@ export class WorkspaceManager extends LitElement {
       background-color: var(--bg-primary);
     }
 
-    .workspace-separator {
-      height: 1px;
-      background: var(--border-color);
-      margin: 4px 0;
-    }
-
     /* https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/pointer-events */
     span {
       pointer-events: none;
@@ -199,6 +185,104 @@ export class WorkspaceManager extends LitElement {
     }
   }
 
+  _renderDesktop() {
+    return html`
+      <div class="workspace-dropdown">
+        <sl-dropdown sync="width">
+          <sl-button slot="trigger" caret>${this.currentWorkspaceName}</sl-button>
+          <sl-menu>
+            <sl-menu-item value="all-workspaces" @click=${this.handleAllWorkspacesClick}>
+              <span class="workspace-name">All Workspaces</span>
+            </sl-menu-item>
+            ${this.workspaces.map((workspace) => this._renderDropdownItem(workspace))}
+          </sl-menu>
+        </sl-dropdown>
+        <sl-button class="open-folder-btn" @click=${this.handleOpenFolder}> Open Folder </sl-button>
+      </div>
+    `
+  }
+
+  _renderDropdownItem(workspace) {
+    return html`
+      <sl-menu-item value=${workspace.folder_path} @click=${this._menuItemClickHandler}>
+        <span class="workspace-name">${workspace.folder_name}</span>
+        <sl-icon-button slot="suffix" name="trash" label="Remove workspace"></sl-icon-button>
+      </sl-menu-item>
+    `
+  }
+
+  async _menuItemClickHandler(e) {
+    // why console.log(e)'s 'target' attribute shown in dev tool's console is the hosting element,
+    // while printing console.log(e.target) directly shows the button?
+    if (e.target.localName === 'sl-menu-item') {
+      const folderPath = e.target.value
+      const fileManager = document.querySelector('file-manager')
+      fileManager.handleWorkspaceSelected(folderPath, false)
+      this.updateCurrentWorkspaceName()
+    }
+    // trash button
+    else if (e.target.localName === 'sl-icon-button') {
+      const folder_path = e.currentTarget.value
+      const displayName = basename(folder_path)
+      const confirmed = confirm(`Remove workspace "${displayName}" from history?`)
+      if (!confirmed) {
+        return
+      }
+      try {
+        await window.fileManager.removeFolder(folder_path)
+        this.loadRecentWorkspaces()
+      } catch (error) {
+        console.error('Error removing workspace:', error)
+        alert(`Error removing workspace: ${error.message}`)
+      }
+    }
+  }
+
+  async handleOpenFolder() {
+    const folderPath = await window.fileManager.selectFolder()
+    if (folderPath) {
+      this.handleSingleWorkspaceClick(folderPath)
+      // Optimistically reload workspaces list after opening new folder
+      await this.loadRecentWorkspaces()
+    }
+  }
+
+  async loadRecentWorkspaces() {
+    try {
+      const workspaces = await window.fileManager.getRecentFolders()
+      this.workspaces = workspaces || []
+      this.updateCurrentWorkspaceName()
+    } catch (error) {
+      console.error('Error loading recent workspaces:', error)
+    }
+  }
+
+  handleSingleWorkspaceClick(folderPath) {
+    const fileManager = document.querySelector('file-manager')
+    fileManager.handleWorkspaceSelected(folderPath, false)
+    this.updateCurrentWorkspaceName()
+  }
+
+  handleAllWorkspacesClick() {
+    const fileManager = document.querySelector('file-manager')
+    fileManager.handleWorkspaceSelected(undefined, true)
+    this.updateCurrentWorkspaceName()
+  }
+
+  updateCurrentWorkspaceName() {
+    if (window.mode?.allWorkspace) {
+      this.currentWorkspaceName = 'All Workspaces'
+    } else {
+      const currentPath = window.currentFile?.rootPath
+      if (!currentPath) {
+        this.currentWorkspaceName = 'Select Workspace'
+      } else {
+        const workspace = this.workspaces.find((ws) => ws.folder_path === currentPath)
+        this.currentWorkspaceName = workspace ? workspace.folder_name : 'Select Workspace'
+      }
+    }
+  }
+
   _renderMobile() {
     return html`
       <div class="controls">
@@ -211,28 +295,7 @@ export class WorkspaceManager extends LitElement {
         >
           All Workspaces
         </div>
-        <div class="workspace-separator"></div>
         ${this.workspaces.map((workspace) => this._renderWorkspaceItem(workspace))}
-      </div>
-    `
-  }
-
-  _renderDesktop() {
-    return html`
-      <div class="workspace-dropdown">
-        <sl-dropdown sync="width">
-          <sl-button slot="trigger" caret>${this.currentWorkspaceName}</sl-button>
-          <sl-menu>
-            <sl-menu-item value="all-workspaces">
-              <div class="workspace-item-label">
-                <span class="workspace-name">All Workspaces</span>
-              </div>
-            </sl-menu-item>
-            <sl-divider></sl-divider>
-            ${this.workspaces.map((workspace) => this._renderDropdownItem(workspace))}
-          </sl-menu>
-        </sl-dropdown>
-        <sl-button class="open-folder-btn" @click=${this.handleOpenFolder}> Open Folder </sl-button>
       </div>
     `
   }
@@ -267,63 +330,6 @@ export class WorkspaceManager extends LitElement {
     `
   }
 
-  _renderDropdownItem(workspace) {
-    return html`
-      <sl-menu-item value=${workspace.folder_path} @click=${this._menuItemClickHandler}>
-        <div class="workspace-item-label">
-          <span class="workspace-name">${workspace.folder_name}</span>
-          <span class="workspace-meta">
-            ${workspace.files_due_today > 0
-              ? html` · <span class="workspace-stats">${workspace.files_due_today} due</span>`
-              : ''}
-          </span>
-        </div>
-        <sl-icon-button slot="suffix" name="trash" label="Remove workspace"></sl-icon-button>
-      </sl-menu-item>
-    `
-  }
-
-  async _menuItemClickHandler(e) {
-    // why console.log(e)'s 'target' attribute shown in dev tool's console is the hosting element,
-    // while printing console.log(e.target) directly shows the button?
-    if (e.target.localName === 'sl-menu-item') {
-      const folderPath = e.target.value
-      const fileManager = document.querySelector('file-manager')
-      fileManager.handleWorkspaceSelected(folderPath, false)
-      this.updateCurrentWorkspaceName()
-    }
-    // trash button
-    else if (e.target.localName === 'sl-icon-button') {
-      const folder_path = e.currentTarget.value
-      const displayName = basename(folder_path)
-      const confirmed = confirm(`Remove workspace "${displayName}" from history?`)
-      if (!confirmed) {
-        return
-      }
-      try {
-        await window.fileManager.removeFolder(folder_path)
-        this.loadRecentWorkspaces()
-      } catch (error) {
-        console.error('Error removing workspace:', error)
-        alert(`Error removing workspace: ${error.message}`)
-      }
-    }
-  }
-
-  updateCurrentWorkspaceName() {
-    if (window.mode?.allWorkspace) {
-      this.currentWorkspaceName = 'All Workspaces'
-    } else {
-      const currentPath = window.currentFile?.rootPath
-      if (!currentPath) {
-        this.currentWorkspaceName = 'Select Workspace'
-      } else {
-        const workspace = this.workspaces.find((ws) => ws.folder_path === currentPath)
-        this.currentWorkspaceName = workspace ? workspace.folder_name : 'Select Workspace'
-      }
-    }
-  }
-
   handleMenuSelect(event) {
     const value = event.detail.item.value
 
@@ -334,36 +340,6 @@ export class WorkspaceManager extends LitElement {
     }
   }
 
-  async loadRecentWorkspaces() {
-    try {
-      const workspaces = await window.fileManager.getRecentFolders()
-      this.workspaces = workspaces || []
-      this.updateCurrentWorkspaceName()
-    } catch (error) {
-      console.error('Error loading recent workspaces:', error)
-    }
-  }
-
-  async handleOpenFolder() {
-    const folderPath = await window.fileManager.selectFolder()
-    if (folderPath) {
-      this.handleSingleWorkspaceClick(folderPath)
-      // Optimistically reload workspaces list after opening new folder
-      await this.loadRecentWorkspaces()
-    }
-  }
-
-  handleSingleWorkspaceClick(folderPath) {
-    const fileManager = document.querySelector('file-manager')
-    fileManager.handleWorkspaceSelected(folderPath, false)
-    this.updateCurrentWorkspaceName()
-  }
-
-  handleAllWorkspacesClick() {
-    const fileManager = document.querySelector('file-manager')
-    fileManager.handleWorkspaceSelected(undefined, true)
-    this.updateCurrentWorkspaceName()
-  }
   async _handleRemoveWorkspace(event, folderPath) {
     event.stopPropagation()
     event.preventDefault()
