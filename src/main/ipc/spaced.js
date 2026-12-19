@@ -525,7 +525,8 @@ async function getLibraryId(folderPath) {
     const libraryId = db.prepare('select library_id from library').get().library_id
     return libraryId
   } catch (e) {
-    throw Error('No database yet')
+    console.log('No database yet')
+    return undefined
   }
 }
 

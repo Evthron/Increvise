@@ -170,17 +170,16 @@ export class FileManager extends LitElement {
 
     // Database and tree setup
     let libraryId
-    try {
-      libraryId = await window.fileManager.getLibraryId(folderPath)
-      window.currentWorkspace.libraryId = libraryId
-    } catch (e) {
+    libraryId = await window.fileManager.getLibraryId(folderPath)
+    if (libraryId === undefined) {
       try {
         libraryId = await window.fileManager.createDatabase(folderPath)
       } catch (e) {
-        console.error('Error opening database:', e)
+        console.error('Error creating database:', e)
         return
       }
     }
+    window.currentWorkspace.libraryId = libraryId
 
     await window.fileManager.recordFolder(folderPath)
     console.log('Workspace recorded in central database')
