@@ -32,8 +32,6 @@ async function initializeCentralDb(centralDbPath) {
       first_opened DATETIME DEFAULT CURRENT_TIMESTAMP,
       last_opened DATETIME DEFAULT CURRENT_TIMESTAMP,
       open_count INTEGER DEFAULT 1,
-      total_files INTEGER DEFAULT 0,
-      files_due_today INTEGER DEFAULT 0
     )
   `)
   db.close()

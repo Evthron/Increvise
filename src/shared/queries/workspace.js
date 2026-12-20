@@ -33,15 +33,6 @@ export const WORKSPACE_QUERIES = {
   `,
 
   /**
-   * Update workspace statistics (file counts)
-   */
-  UPDATE_STATS: `
-    UPDATE workspace_history 
-    SET total_files = ?, files_due_today = ?
-    WHERE folder_path = ?
-  `,
-
-  /**
    * Remove a workspace from history (does not delete files)
    */
   REMOVE: `
