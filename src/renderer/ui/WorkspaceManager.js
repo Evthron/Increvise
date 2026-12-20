@@ -79,16 +79,6 @@ export class WorkspaceManager extends LitElement {
       color: var(--text-primary);
     }
 
-    .workspace-meta {
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
-    .workspace-stats {
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
     .workspace-item-label {
       display: flex;
       flex-direction: column;
@@ -128,11 +118,6 @@ export class WorkspaceManager extends LitElement {
       padding: 4px 6px;
       border-radius: 4px;
       line-height: 1;
-    }
-
-    .remove-btn:hover {
-      color: #b00020;
-      background: rgba(176, 0, 32, 0.08);
     }
 
     .remove-btn:active {
@@ -303,7 +288,6 @@ export class WorkspaceManager extends LitElement {
   _renderWorkspaceItem(workspace) {
     const isSelected =
       !window.mode?.allWorkspace && window.currentFile?.rootPath === workspace.folder_path
-    const timeAgo = this._getTimeAgo(new Date(workspace.last_opened))
 
     return html`
       <div
@@ -313,10 +297,6 @@ export class WorkspaceManager extends LitElement {
       >
         <div class="workspace-item-main">
           <div class="workspace-name">${workspace.folder_name}</div>
-          <div class="workspace-meta">${timeAgo}</div>
-          ${workspace.files_due_today > 0
-            ? html`<div class="workspace-stats">${workspace.files_due_today} due</div>`
-            : ''}
         </div>
         <button
           class="remove-btn"
@@ -365,16 +345,6 @@ export class WorkspaceManager extends LitElement {
       console.error('Error removing workspace:', error)
       alert(`Error removing workspace: ${error.message}`)
     }
-  }
-
-  _getTimeAgo(date) {
-    const seconds = Math.floor((new Date() - date) / 1000)
-    if (seconds < 60) return 'Just now'
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`
-    if (seconds < 604800) return `${Math.floor(seconds / 86400)}d ago`
-    if (seconds < 2592000) return `${Math.floor(seconds / 604800)}w ago`
-    return `${Math.floor(seconds / 2592000)}mo ago`
   }
 }
 
