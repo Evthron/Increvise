@@ -157,33 +157,23 @@ export class FileManager extends LitElement {
     }
   }
 
+  // Assuming the workspace has already been created by the workspace manager
   async _openSingleWorkspace(folderPath) {
-    // Stop current revision workflow before switching workspace
+    // 1. Stop current revision workflow before switching workspace
     window.mode.revision = false
 
-    // Update global window properties
+    // 2. Update window global variables
     window.currentFile.rootPath = folderPath
     window.mode.allWorkspace = false
 
-    // Stop watching previous workspace
+    // 3. Stop watching previous workspace
     await window.fileManager.stopAllWatchers()
 
-    // Database and tree setup
-    let libraryId
-    libraryId = await window.fileManager.getLibraryId(folderPath)
-    if (libraryId === undefined) {
-      try {
-        libraryId = await window.fileManager.createDatabase(folderPath)
-      } catch (e) {
-        console.error('Error creating database:', e)
-        return
-      }
-    }
+    // 4. Find the library id from the folder path
+    const libraryId = await window.fileManager.getLibraryId(folderPath)
     window.currentWorkspace.libraryId = libraryId
 
-    await window.fileManager.recordFolder(folderPath)
-    console.log('Workspace recorded in central database')
-
+    // 5. Load the directory tree
     try {
       const tree = await window.fileManager.getDirectoryTree(
         folderPath,
@@ -197,14 +187,13 @@ export class FileManager extends LitElement {
       this.treeData = []
     }
 
+    // 6. Refresh the revision list
     const revisionList = document.querySelector('revision-list')
-
     if (revisionList) {
-      // Use refreshFileList to respect the current view mode
       await revisionList.refreshFileList()
     }
 
-    // Start watching this workspace for file changes
+    // 7. Start watching this workspace for file changes
     console.log('[FileManager] Starting file watcher for:', folderPath)
     const watchResult = await window.fileManager.startWatchingWorkspace(folderPath)
     if (watchResult.success) {

@@ -226,6 +226,21 @@ export class WorkspaceManager extends LitElement {
   async handleOpenFolder() {
     const folderPath = await window.fileManager.selectFolder()
     if (folderPath !== undefined) {
+      let libraryId = await window.fileManager.getLibraryId(folderPath)
+      if (libraryId === undefined) {
+        try {
+          libraryId = await window.fileManager.createDatabase(folderPath)
+        } catch (e) {
+          console.error('Error creating database:', e)
+          return
+        }
+        try {
+          await window.fileManager.recordFolder(folderPath)
+        } catch (e) {
+          console.error('Error recording database:', e)
+          return
+        }
+      }
       this.handleSingleWorkspaceClick(folderPath)
       // Optimistically reload workspaces list after opening new folder
       await this.loadRecentWorkspaces()
