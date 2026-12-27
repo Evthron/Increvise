@@ -225,7 +225,7 @@ export class WorkspaceManager extends LitElement {
 
   async handleOpenFolder() {
     const folderPath = await window.fileManager.selectFolder()
-    if (folderPath) {
+    if (folderPath !== undefined) {
       this.handleSingleWorkspaceClick(folderPath)
       // Optimistically reload workspaces list after opening new folder
       await this.loadRecentWorkspaces()

@@ -13,6 +13,9 @@ async function selectFolder() {
   const { canceled, filePaths } = await dialog.showOpenDialog({
     properties: ['openDirectory'],
   })
+  if (canceled) {
+    return undefined
+  }
 
   if (filePaths[0].endsWith(path.sep)) {
     return filePaths[0].slice(0, filePaths[0].lastIndexOf(path.sep))
